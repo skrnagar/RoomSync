@@ -10,7 +10,7 @@ export interface AuthSession {
 
 export interface AuthActionResult {
   ok: boolean;
-  requiresEmailVerification?: boolean;
+  validatedOnly: boolean;
   message: string;
   session?: AuthSession;
 }
@@ -23,7 +23,8 @@ export interface SupabaseConfigurationState {
 }
 
 class SupabaseAuthBoundary implements AuthTokenProvider {
-  private currentSession: AuthSession | null = null;
+  // Phase 1 never creates or stores fabricated user sessions or tokens.
+  private readonly currentSession: AuthSession | null = null;
 
   public getConfigurationState(): SupabaseConfigurationState {
     const supabaseUrlPresent = Boolean(ENV_CONFIG.supabaseUrl);
@@ -35,8 +36,8 @@ class SupabaseAuthBoundary implements AuthTokenProvider {
       supabaseUrlPresent,
       publishableKeyPresent,
       phaseNotice: configured
-        ? 'Supabase environment variables detected. Connect @supabase/supabase-js client in Phase 2.'
-        : 'Phase 1 Foundation: Supabase Auth is not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for Phase 2.',
+        ? 'Phase 1 Auth Placeholder: Supabase environment variables are present, but sign-in and account creation remain disabled until Phase 2.'
+        : 'Phase 1 Auth Placeholder: Forms validate inputs locally only. Phase 1 does not authenticate users, create accounts, or issue sessions.',
     };
   }
 
@@ -49,44 +50,27 @@ class SupabaseAuthBoundary implements AuthTokenProvider {
   }
 
   public async signInWithPassword(values: LoginFormValues): Promise<AuthActionResult> {
-    // Phase 1 boundary: never fabricate Supabase tokens or implement insecure local auth.
     void values;
-    if (!isSupabaseConfigured()) {
-      return {
-        ok: false,
-        message:
-          'Authentication backend not connected (Phase 1). Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY and wire Supabase Auth in Phase 2.',
-      };
-    }
-
     return {
       ok: false,
+      validatedOnly: true,
       message:
-        'Supabase configuration detected, and FastAPI session exchange will be activated in Phase 2.',
+        'Phase 1 Preview Only: Input format is valid, but sign-in is disabled. Phase 1 does not authenticate users or issue sessions; Supabase Auth connects in Phase 2.',
     };
   }
 
   public async signUp(values: RegisterFormValues): Promise<AuthActionResult> {
     void values;
-    if (!isSupabaseConfigured()) {
-      return {
-        ok: false,
-        requiresEmailVerification: true,
-        message:
-          'Registration form validated cleanly. Live account creation requires connecting Supabase Auth in Phase 2.',
-      };
-    }
-
     return {
       ok: false,
-      requiresEmailVerification: true,
+      validatedOnly: true,
       message:
-        'Registration validated. Connect @supabase/supabase-js signUp handler in Phase 2.',
+        'Phase 1 Preview Only: Inputs passed client-side validation, but no account was created and no verification email was sent. Live registration via Supabase Auth connects in Phase 2.',
     };
   }
 
   public async signOut(): Promise<void> {
-    this.currentSession = null;
+    // No-op in Phase 1 since no session is issued.
   }
 }
 

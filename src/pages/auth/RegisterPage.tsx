@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Eye, EyeOff, Info, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Info, Loader2 } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
@@ -22,7 +22,7 @@ import { supabaseAuthService } from '@/services/auth/supabaseAuth';
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [confirmationState, setConfirmationState] = useState<{
+  const [validationPreview, setValidationPreview] = useState<{
     email: string;
     fullName: string;
     role: string;
@@ -50,7 +50,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (values: RegisterFormValues) => {
     const result = await supabaseAuthService.signUp(values);
-    setConfirmationState({
+    setValidationPreview({
       email: values.email,
       fullName: values.fullName,
       role: values.role === 'seeker' ? 'Room / Flatmate Seeker' : 'Property Owner / Host',
@@ -62,43 +62,47 @@ export default function RegisterPage() {
     <PublicLayout>
       <div className="mx-auto flex max-w-lg flex-col justify-center px-4 py-12 sm:px-6">
         <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
-          {confirmationState ? (
+          {validationPreview ? (
             <div className="py-2">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-700">
-                <CheckCircle2 className="h-6 w-6" />
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700">
+                <Info className="h-6 w-6" />
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Registration Validation Complete
+                Form Validated — Account Not Created
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                {confirmationState.message}
+                {validationPreview.message}
               </p>
 
               <dl className="mt-6 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-slate-500">Full name</dt>
-                  <dd className="font-medium text-slate-900">{confirmationState.fullName}</dd>
+                  <dd className="font-medium text-slate-900">{validationPreview.fullName}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-slate-500">Email</dt>
-                  <dd className="font-medium text-slate-900">{confirmationState.email}</dd>
+                  <dd className="font-medium text-slate-900">{validationPreview.email}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">Account intent</dt>
-                  <dd className="font-medium text-slate-900">{confirmationState.role}</dd>
+                  <dt className="text-slate-500">Selected role</dt>
+                  <dd className="font-medium text-slate-900">{validationPreview.role}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-slate-500">Authentication state</dt>
+                  <dd className="font-medium text-amber-800">Not authenticated (Phase 1)</dd>
                 </div>
               </dl>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild variant="primary">
-                  <Link to={ROUTES.DASHBOARD}>Open Dashboard Shell</Link>
-                </Button>
                 <Button
                   type="button"
-                  variant="outline"
-                  onClick={() => setConfirmationState(null)}
+                  variant="primary"
+                  onClick={() => setValidationPreview(null)}
                 >
-                  Back to form
+                  Edit form inputs
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to={ROUTES.EXPLORE}>Browse Listings</Link>
                 </Button>
               </div>
             </div>
@@ -109,11 +113,11 @@ export default function RegisterPage() {
                   Create your RoomSync account
                 </h1>
                 <p className="mt-1.5 text-sm text-slate-600">
-                  Set up your profile for accommodation discovery and lifestyle matching.
+                  Preview the registration validation schema prepared for Phase 2 Supabase Auth.
                 </p>
               </div>
 
-              <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+              <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-800" />
                 <p>{authConfig.phaseNotice}</p>
               </div>
@@ -240,9 +244,12 @@ export default function RegisterPage() {
                         />
                       )}
                     />
-                    <Label htmlFor="reg-terms" className="text-xs font-normal leading-relaxed text-slate-600">
-                      I understand this is the Phase 1 frontend validation flow and live accounts
-                      will be provisioned via Supabase Auth in Phase 2.
+                    <Label
+                      htmlFor="reg-terms"
+                      className="text-xs font-normal leading-relaxed text-slate-600"
+                    >
+                      I understand Phase 1 validates this form locally without creating an account
+                      or signing me in.
                     </Label>
                   </div>
                   {errors.acceptTerms ? (
@@ -257,7 +264,7 @@ export default function RegisterPage() {
                       Validating form...
                     </>
                   ) : (
-                    'Create account'
+                    'Validate registration form'
                   )}
                 </Button>
               </form>

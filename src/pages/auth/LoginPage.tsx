@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Eye, EyeOff, Info, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Info, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
@@ -13,10 +13,7 @@ import { supabaseAuthService } from '@/services/auth/supabaseAuth';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [serverFeedback, setServerFeedback] = useState<{
-    type: 'error' | 'info';
-    message: string;
-  } | null>(null);
+  const [placeholderNotice, setPlaceholderNotice] = useState<string | null>(null);
 
   const authConfig = supabaseAuthService.getConfigurationState();
 
@@ -33,12 +30,9 @@ export default function LoginPage() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    setServerFeedback(null);
+    setPlaceholderNotice(null);
     const result = await supabaseAuthService.signInWithPassword(values);
-    setServerFeedback({
-      type: result.ok ? 'info' : 'error',
-      message: result.message,
-    });
+    setPlaceholderNotice(result.message);
   };
 
   return (
@@ -48,22 +42,22 @@ export default function LoginPage() {
           <div className="mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to RoomSync</h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              Access your saved spaces, lifestyle preferences, and flatmate matches.
+              Preview the login validation flow prepared for Phase 2 Supabase Auth.
             </p>
           </div>
 
-          <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+          <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-800" />
             <p>{authConfig.phaseNotice}</p>
           </div>
 
-          {serverFeedback ? (
+          {placeholderNotice ? (
             <div
-              role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
+              role="status"
+              className="mb-5 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{serverFeedback.message}</p>
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <p>{placeholderNotice}</p>
             </div>
           ) : null}
 
@@ -116,7 +110,7 @@ export default function LoginPage() {
                   Validating...
                 </>
               ) : (
-                'Sign in'
+                'Validate sign-in form'
               )}
             </Button>
           </form>

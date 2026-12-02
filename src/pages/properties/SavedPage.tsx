@@ -10,6 +10,7 @@ import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyDetailDialog } from '@/components/property/PropertyDetailDialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ENV_CONFIG } from '@/constants/env';
 import { ROUTES } from '@/constants/routes';
 import { useSavedItems } from '@/hooks/useSavedItems';
 import { FIXTURE_FLATMATES, FIXTURE_PROPERTIES } from '@/services/api/fixtures';
@@ -29,8 +30,12 @@ export default function SavedPage() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyListing | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<FlatmateCandidate | null>(null);
 
-  const savedProperties = FIXTURE_PROPERTIES.filter((p) => savedPropertyIds.includes(p.id));
-  const savedFlatmates = FIXTURE_FLATMATES.filter((f) => savedFlatmateIds.includes(f.id));
+  const savedProperties = ENV_CONFIG.developmentMockMode
+    ? FIXTURE_PROPERTIES.filter((p) => savedPropertyIds.includes(p.id))
+    : [];
+  const savedFlatmates = ENV_CONFIG.developmentMockMode
+    ? FIXTURE_FLATMATES.filter((f) => savedFlatmateIds.includes(f.id))
+    : [];
   const totalSaved = savedProperties.length + savedFlatmates.length;
 
   return (

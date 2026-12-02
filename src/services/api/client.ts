@@ -1,10 +1,15 @@
 import { ENV_CONFIG } from '@/constants/env';
-import type { ApiErrorPayload, AuthTokenProvider, RequestConfig } from '@/types/api';
+import type {
+  ApiErrorPayload,
+  AuthTokenProvider,
+  FastApiErrorEnvelope,
+  RequestConfig,
+} from '@/types/api';
 
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
-  public readonly details?: ApiErrorPayload['details'];
+  public readonly details?: unknown;
   public readonly isNetworkError: boolean;
   public readonly isTimeout: boolean;
 
@@ -12,7 +17,7 @@ export class ApiError extends Error {
     message: string;
     status?: number;
     code?: string;
-    details?: ApiErrorPayload['details'];
+    details?: unknown;
     isNetworkError?: boolean;
     isTimeout?: boolean;
   }) {
@@ -24,6 +29,89 @@ export class ApiError extends Error {
     this.isNetworkError = options.isNetworkError ?? false;
     this.isTimeout = options.isTimeout ?? false;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function sanitizeErrorMessage(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') {
+    return fallback;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+  // Never expose raw Python/Node stack traces or HTML error pages
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('traceback (most recent call last)') ||
+    lower.includes('file "/') ||
+    lower.includes('<!doctype html') ||
+    lower.includes('<html')
+  ) {
+    return fallback;
+  }
+  return trimmed.length > 300 ? `${trimmed.slice(0, 297)}...` : trimmed;
+}
+
+function extractErrorPayload(
+  payload: unknown,
+  status: number,
+  baseUrl: string,
+): ApiErrorPayload {
+  const defaultFallback: ApiErrorPayload = {
+    code: `HTTP_${status}`,
+    message: `Request failed with status ${status} from ${baseUrl}.`,
+  };
+
+  if (!isRecord(payload)) {
+    return defaultFallback;
+  }
+
+  // Primary agreed FastAPI contract: { error: { code, message, details } }
+  if (isRecord(payload.error)) {
+    const nested = payload as Partial<FastApiErrorEnvelope>;
+    const errObj = nested.error;
+    if (errObj) {
+      return {
+        code: typeof errObj.code === 'string' && errObj.code.trim() ? errObj.code : defaultFallback.code,
+        message: sanitizeErrorMessage(errObj.message, defaultFallback.message),
+        details: errObj.details,
+      };
+    }
+  }
+
+  // Flat fallback: { code, message, details }
+  if (typeof payload.message === 'string' || typeof payload.code === 'string') {
+    return {
+      code:
+        typeof payload.code === 'string' && payload.code.trim()
+          ? payload.code
+          : defaultFallback.code,
+      message: sanitizeErrorMessage(payload.message, defaultFallback.message),
+      details: payload.details,
+    };
+  }
+
+  // Standard FastAPI HTTPException fallback: { detail: string | [...] }
+  if (typeof payload.detail === 'string') {
+    return {
+      code: defaultFallback.code,
+      message: sanitizeErrorMessage(payload.detail, defaultFallback.message),
+    };
+  }
+
+  if (Array.isArray(payload.detail)) {
+    return {
+      code: status === 422 ? 'VALIDATION_ERROR' : defaultFallback.code,
+      message: defaultFallback.message,
+      details: payload.detail,
+    };
+  }
+
+  return defaultFallback;
 }
 
 class RoomSyncApiClient {
@@ -108,17 +196,15 @@ class RoomSyncApiClient {
 
       const contentType = response.headers.get('content-type') ?? '';
       const isJson = contentType.includes('application/json');
-      const payload = isJson ? await response.json().catch(() => null) : null;
+      const payload: unknown = isJson ? await response.json().catch(() => null) : null;
 
       if (!response.ok) {
-        const errPayload = payload as Partial<ApiErrorPayload> | null;
+        const parsedError = extractErrorPayload(payload, response.status, this.baseUrl);
         throw new ApiError({
           status: response.status,
-          code: errPayload?.code ?? `HTTP_${response.status}`,
-          message:
-            errPayload?.message ??
-            `Request failed with status ${response.status} from ${this.baseUrl}.`,
-          details: errPayload?.details,
+          code: parsedError.code,
+          message: parsedError.message,
+          details: parsedError.details,
         });
       }
 

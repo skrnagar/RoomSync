@@ -7,6 +7,8 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyDetailDialog } from '@/components/property/PropertyDetailDialog';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ENV_CONFIG } from '@/constants/env';
 import { ROUTES } from '@/constants/routes';
 import { useSavedItems } from '@/hooks/useSavedItems';
 import {
@@ -22,14 +24,18 @@ export default function DashboardPage() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyListing | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<FlatmateCandidate | null>(null);
 
-  const recommendedProperties = FIXTURE_PROPERTIES.slice(0, 2);
-  const recommendedFlatmates = FIXTURE_FLATMATES.slice(0, 2);
-  const savedProperties = FIXTURE_PROPERTIES.filter((p) => savedPropertyIds.includes(p.id));
+  const isMockMode = ENV_CONFIG.developmentMockMode;
+  const recommendedProperties = isMockMode ? FIXTURE_PROPERTIES.slice(0, 2) : [];
+  const recommendedFlatmates = isMockMode ? FIXTURE_FLATMATES.slice(0, 2) : [];
+  const activityItems = isMockMode ? FIXTURE_ACTIVITY : [];
+  const savedProperties = isMockMode
+    ? FIXTURE_PROPERTIES.filter((p) => savedPropertyIds.includes(p.id))
+    : [];
 
   return (
     <DashboardLayout
       title="User Dashboard"
-      subtitle="Phase 1 workspace shell summarizing profile readiness, saved items, and sample recommendations."
+      subtitle="Unauthenticated Phase 1 workspace shell summarizing planned dashboard sections."
       breadcrumbCurrent="Dashboard"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -97,19 +103,26 @@ export default function DashboardPage() {
           <p className="mt-0.5 text-xs text-slate-600">
             Workspace status and Phase 1 milestones.
           </p>
-          <ul className="mt-4 divide-y divide-slate-100">
-            {FIXTURE_ACTIVITY.map((item) => (
-              <li key={item.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                  <span className="text-[11px] text-slate-500 whitespace-nowrap">
-                    {item.timestamp}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
-              </li>
-            ))}
-          </ul>
+          {activityItems.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-600">
+              No activity loaded. Connect FastAPI and Supabase Auth in Phase 2 or enable
+              VITE_DEVELOPMENT_MOCK_MODE=true locally.
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {activityItems.map((item) => (
+                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium text-slate-900">{item.title}</p>
+                    <span className="text-[11px] text-slate-500 whitespace-nowrap">
+                      {item.timestamp}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
@@ -172,17 +185,27 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {recommendedProperties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              isSaved={savedPropertyIds.includes(property.id)}
-              onToggleSave={toggleSavedProperty}
-              onSelect={setSelectedProperty}
+        {recommendedProperties.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState
+              icon={Sparkles}
+              title="No recommended properties loaded"
+              description="Mock mode is disabled. Connect FastAPI /api/v1 endpoints in Phase 2 to populate personalized property recommendations."
             />
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {recommendedProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                isSaved={savedPropertyIds.includes(property.id)}
+                onToggleSave={toggleSavedProperty}
+                onSelect={setSelectedProperty}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Flatmate Recommendation Section */}
@@ -203,17 +226,27 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {recommendedFlatmates.map((candidate) => (
-            <FlatmateCard
-              key={candidate.id}
-              candidate={candidate}
-              isSaved={savedFlatmateIds.includes(candidate.id)}
-              onToggleSave={toggleSavedFlatmate}
-              onSelect={setSelectedCandidate}
+        {recommendedFlatmates.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState
+              icon={Users}
+              title="No flatmate suggestions loaded"
+              description="Mock mode is disabled. Connect FastAPI + Scikit-learn matching endpoints in Phase 2 to view flatmate suggestions."
             />
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {recommendedFlatmates.map((candidate) => (
+              <FlatmateCard
+                key={candidate.id}
+                candidate={candidate}
+                isSaved={savedFlatmateIds.includes(candidate.id)}
+                onToggleSave={toggleSavedFlatmate}
+                onSelect={setSelectedCandidate}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <PropertyDetailDialog

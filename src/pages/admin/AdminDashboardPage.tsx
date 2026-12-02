@@ -1,10 +1,13 @@
 import { Info, ShieldAlert } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ENV_CONFIG } from '@/constants/env';
 import { AdminModerationTable } from '@/features/admin/AdminModerationTable';
 import { FIXTURE_MODERATION_QUEUE } from '@/services/api/fixtures';
 
 export default function AdminDashboardPage() {
+  const queueItems = ENV_CONFIG.developmentMockMode ? FIXTURE_MODERATION_QUEUE : [];
+
   return (
     <DashboardLayout
       title="Admin Console Shell"
@@ -28,17 +31,25 @@ export default function AdminDashboardPage() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-xs text-slate-500">Property Moderation</p>
-          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">1 sample item</p>
-          <p className="mt-1 text-xs text-slate-600">Fixture queue preview</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+            {queueItems.filter((item) => item.queueType === 'property').length} sample items
+          </p>
+          <p className="mt-1 text-xs text-slate-600">
+            {ENV_CONFIG.developmentMockMode ? 'Fixture queue preview' : 'Awaiting FastAPI'}
+          </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-xs text-slate-500">Verification Queue</p>
-          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">1 sample item</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+            {queueItems.filter((item) => item.queueType === 'verification').length} sample items
+          </p>
           <p className="mt-1 text-xs text-slate-600">Document review shell</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-xs text-slate-500">Flagged Reports</p>
-          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">1 sample item</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+            {queueItems.filter((item) => item.queueType === 'report').length} sample items
+          </p>
           <p className="mt-1 text-xs text-slate-600">Resolution workflow shell</p>
         </div>
       </div>
@@ -52,7 +63,7 @@ export default function AdminDashboardPage() {
         </TabsList>
 
         <TabsContent value="moderation">
-          <AdminModerationTable items={FIXTURE_MODERATION_QUEUE} />
+          <AdminModerationTable items={queueItems} />
         </TabsContent>
 
         <TabsContent value="users">

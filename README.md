@@ -10,11 +10,11 @@ RoomSync is an AI-powered accommodation discovery and flatmate compatibility pla
 
 | Layer | Technologies | Phase 1 Status |
 | :--- | :--- | :--- |
-| **Frontend** | React 19, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui, Lucide React, React Router, TanStack Query, React Hook Form, Zod | **Implemented (Phase 1)** |
-| **Backend** | Python, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic | Phase 2 (Separate Service) |
-| **Database & Storage** | Supabase PostgreSQL, Supabase Storage | Phase 2 |
-| **Authentication** | Supabase Auth (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) | Boundary Ready (Phase 2) |
-| **AI & ML** | Google Gemini API & Scikit-learn (accessed via FastAPI only) | UI Shells Ready (Phase 2) |
+| **Frontend** | React 19, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui, Lucide React, React Router, TanStack Query, React Hook Form, Zod | Implemented (Phase 1) |
+| **Backend** | Python, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic | Deferred to Phase 2 |
+| **Database & Storage** | Supabase PostgreSQL, Supabase Storage | Deferred to Phase 2 |
+| **Authentication** | Supabase Auth (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) | UI Validation Shell Only (Deferred to Phase 2) |
+| **AI & ML** | Google Gemini API & Scikit-learn (accessed via FastAPI only) | UI Shells Only (Deferred to Phase 2) |
 
 ---
 
@@ -33,9 +33,9 @@ RoomSync is an AI-powered accommodation discovery and flatmate compatibility pla
 
    Variables:
    - `VITE_API_BASE_URL` — Base URL of the Python FastAPI backend (defaults to `/api/v1` if unset).
-   - `VITE_DEVELOPMENT_MOCK_MODE` — `"true"` enables isolated Phase 1 sample fixtures; `"false"` requires live FastAPI responses without silent fallback.
+   - `VITE_DEVELOPMENT_MOCK_MODE` — Defaults to `false` for production safety. Set explicitly to `"true"` (already configured in `.env.example` for local development) to render isolated Phase 1 sample fixtures; when unset or `"false"`, sample fixtures are never rendered and API calls hit `VITE_API_BASE_URL` directly.
    - `VITE_SUPABASE_URL` — Public Supabase project URL (Phase 2).
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` — Public Supabase anon/publishable key (Phase 2).
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` — Public Supabase publishable/anon key (Phase 2).
 
    **Security Rule:** Never place Supabase service-role keys, database passwords, or Gemini API keys in frontend `.env` files or source code.
 
@@ -53,8 +53,21 @@ RoomSync is an AI-powered accommodation discovery and flatmate compatibility pla
 
 ---
 
+## Phase 1 Status Summary
+
+1. **Implemented and Verified (via executed checks)**:
+   - Strict TypeScript compilation (`npm run lint` / `tsc --noEmit`) and Vite production bundle (`npm run build`).
+   - All 16 agreed routes plus `*` 404 fallback verified via `react-dom/server` `renderToString` and `curl` HTTP 200 checks against the Vite dev server.
+   - Zod validation schemas (`loginSchema`, `registerSchema`, `lifestylePreferencesSchema`), `RoomSyncApiClient` nested FastAPI error parsing (`{ error: { code, message, details } }`), and production-safe `VITE_DEVELOPMENT_MOCK_MODE` default (`false`).
+2. **Implemented but Not Independently Browser-Tested**:
+   - Interactive browser behavior, client-side hydration, modal/drawer interactions, and desktop/tablet/mobile responsive rendering have not been executed in a headless browser (`playwright`/`chromium` unavailable in sandbox).
+3. **Deferred to Phase 2**:
+   - Live FastAPI endpoints, Supabase Auth user creation/sessions, Supabase PostgreSQL persistence, Supabase Storage uploads, Scikit-learn flatmate compatibility scoring, server-side Gemini assistant responses, and Admin RBAC mutations.
+
+---
+
 ## Additional Documentation
 
 - `docs/PROJECT_STRUCTURE.md` — Directory layout and architectural boundaries
-- `docs/PHASE_1_IMPLEMENTATION.md` — Implemented routes, components, validation, and API readiness
-- `docs/KNOWN_LIMITATIONS.md` — Explicit Phase 1 limitations and Phase 2 handoff prerequisites
+- `docs/PHASE_1_IMPLEMENTATION.md` — Detailed breakdown of verified vs. browser-untested vs. Phase 2 scope
+- `docs/KNOWN_LIMITATIONS.md` — Explicit Phase 1 limitations and Phase 2 prerequisites

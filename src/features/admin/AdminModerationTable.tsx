@@ -19,20 +19,29 @@ export function AdminModerationTable({ items }: AdminModerationTableProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {items.map((row) => (
-            <tr key={row.id} className="hover:bg-slate-50/70">
-              <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
-                {row.id}
-              </td>
-              <td className="px-4 py-3 font-medium text-slate-900">{row.subjectTitle}</td>
-              <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{row.submittedBy}</td>
-              <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{row.city}</td>
-              <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">{row.status}</td>
-              <td className="px-4 py-3 text-right text-xs text-slate-400 whitespace-nowrap">
-                Phase 2 action
+          {items.length === 0 ? (
+            <tr>
+              <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">
+                No moderation items loaded. Connect FastAPI admin endpoints in Phase 2 or enable
+                VITE_DEVELOPMENT_MOCK_MODE=true locally.
               </td>
             </tr>
-          ))}
+          ) : (
+            items.map((row) => (
+              <tr key={row.id} className="hover:bg-slate-50/70">
+                <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                  {row.id}
+                </td>
+                <td className="px-4 py-3 font-medium text-slate-900">{row.subjectTitle}</td>
+                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{row.submittedBy}</td>
+                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{row.city}</td>
+                <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">{row.status}</td>
+                <td className="px-4 py-3 text-right text-xs text-slate-400 whitespace-nowrap">
+                  Phase 2 action
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

@@ -25,9 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { EmptyState } from '@/components/common/EmptyState';
+import { ENV_CONFIG } from '@/constants/env';
+import { SUPPORTED_CITIES } from '@/constants/locations';
 import { ROUTES } from '@/constants/routes';
 import { useSavedItems } from '@/hooks/useSavedItems';
-import { FIXTURE_CITIES, FIXTURE_PROPERTIES } from '@/services/api/fixtures';
+import { FIXTURE_PROPERTIES } from '@/services/api/fixtures';
 import type { PropertyListing } from '@/types/domain';
 
 const HOW_IT_WORKS_STEPS = [
@@ -85,7 +88,9 @@ export default function LandingPage() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyListing | null>(null);
   const { savedPropertyIds, toggleSavedProperty } = useSavedItems();
 
-  const featuredProperties = FIXTURE_PROPERTIES.slice(0, 3);
+  const featuredProperties = ENV_CONFIG.developmentMockMode
+    ? FIXTURE_PROPERTIES.slice(0, 3)
+    : [];
 
   const handleSearchSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -169,7 +174,7 @@ export default function LandingPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All cities</SelectItem>
-                  {FIXTURE_CITIES.map((city) => (
+                  {SUPPORTED_CITIES.map((city) => (
                     <SelectItem key={city} value={city}>
                       {city}
                     </SelectItem>
@@ -210,17 +215,29 @@ export default function LandingPage() {
           </Button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredProperties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              isSaved={savedPropertyIds.includes(property.id)}
-              onToggleSave={toggleSavedProperty}
-              onSelect={setSelectedProperty}
+        {featuredProperties.length === 0 ? (
+          <div className="mt-8">
+            <EmptyState
+              icon={Compass}
+              title="Live listings load from FastAPI"
+              description="Development mock mode is disabled. Connect VITE_API_BASE_URL (/api/v1) or enable VITE_DEVELOPMENT_MOCK_MODE=true locally to preview sample listings."
+              actionLabel="Open Explore Page"
+              onAction={() => navigate(ROUTES.EXPLORE)}
             />
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featuredProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                isSaved={savedPropertyIds.includes(property.id)}
+                onToggleSave={toggleSavedProperty}
+                onSelect={setSelectedProperty}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Flatmate Matching Introduction */}

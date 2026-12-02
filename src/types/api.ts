@@ -19,7 +19,11 @@ export interface PaginatedResponse<T> {
 export interface ApiErrorPayload {
   code: string;
   message: string;
-  details?: Record<string, unknown> | string[];
+  details?: unknown;
+}
+
+export interface FastApiErrorEnvelope {
+  error: ApiErrorPayload;
 }
 
 export interface RequestConfig {

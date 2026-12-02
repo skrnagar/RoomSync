@@ -18,7 +18,8 @@ export const ENV_CONFIG = {
   rawApiBaseUrl,
   supabaseUrl: (viteEnv.VITE_SUPABASE_URL ?? '').trim(),
   supabasePublishableKey: (viteEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
-  developmentMockMode: (viteEnv.VITE_DEVELOPMENT_MOCK_MODE ?? 'true').toLowerCase() !== 'false',
+  developmentMockMode:
+    (viteEnv.VITE_DEVELOPMENT_MOCK_MODE ?? '').trim().toLowerCase() === 'true',
   requestTimeoutMs: 15_000,
 } as const;
 

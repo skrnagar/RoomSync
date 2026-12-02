@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { PropertyFilterBar } from '@/features/properties/PropertyFilterBar';
 import { usePropertiesQuery } from '@/hooks/usePropertiesQuery';
 import { useSavedItems } from '@/hooks/useSavedItems';
-import { FIXTURE_LOCALITIES } from '@/services/api/fixtures';
+import { SUPPORTED_LOCALITIES } from '@/constants/locations';
 import type {
   FurnishingType,
   PropertyCategory,
@@ -56,10 +56,10 @@ export default function ExplorePage() {
   }, [paramQuery, paramCity]);
 
   const availableLocalities = useMemo(() => {
-    if (city !== 'all' && FIXTURE_LOCALITIES[city]) {
-      return FIXTURE_LOCALITIES[city];
+    if (city !== 'all' && SUPPORTED_LOCALITIES[city]) {
+      return SUPPORTED_LOCALITIES[city];
     }
-    return Object.values(FIXTURE_LOCALITIES).flat();
+    return Object.values(SUPPORTED_LOCALITIES).flat();
   }, [city]);
 
   const minBudget = parseBudgetValue(minBudgetInput);

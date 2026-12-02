@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FIXTURE_CITIES } from '@/services/api/fixtures';
+import { SUPPORTED_CITIES } from '@/constants/locations';
 import type { FurnishingType, PropertyCategory, PropertySortOption } from '@/types/domain';
 
 interface PropertyFilterBarProps {
@@ -87,7 +87,7 @@ export function PropertyFilterBar({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All cities</SelectItem>
-              {FIXTURE_CITIES.map((item) => (
+              {SUPPORTED_CITIES.map((item) => (
                 <SelectItem key={item} value={item}>
                   {item}
                 </SelectItem>

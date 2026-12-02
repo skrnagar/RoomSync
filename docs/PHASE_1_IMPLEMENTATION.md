@@ -1,27 +1,41 @@
 # RoomSync — Phase 1 Implementation Summary
 
-## Scope Delivered
+This document separates what is **implemented and verified**, **implemented but not independently browser-tested**, and **deferred to Phase 2**.
 
-Phase 1 delivers the complete frontend architectural skeleton, design system, route hierarchy, validated forms, and typed API/Auth integration boundaries.
+---
 
-### 1. Routes Implemented (16 Agreed Routes + 404 Fallback)
+## 1. Implemented and Verified
 
-- **Public**: `/` (`LandingPage`), `/explore` (`ExplorePage`), `/flatmates` (`FlatmatesPage`), `/about` (`AboutPage`)
-- **Authentication**: `/login` (`LoginPage`), `/register` (`RegisterPage`)
-- **User Workspace Shells**: `/dashboard` (`DashboardPage`), `/profile` (`ProfilePage`), `/preferences` (`PreferencesPage`), `/my-listings` (`MyListingsPage`), `/saved` (`SavedPage`), `/matches` (`MatchesPage`), `/recommendations` (`RecommendationsPage`), `/assistant` (`AssistantPage`), `/verification` (`VerificationPage`)
-- **Administration Shell**: `/admin` (`AdminDashboardPage`)
-- **Fallback**: `*` (`NotFoundPage`)
+The following items have been implemented in source code and verified using executed commands (`npm run lint`, `npm run build`, `curl` HTTP checks, and Node `esbuild` + `react-dom/server` verification scripts):
 
-### 2. Core Functional Capabilities in Phase 1
+- **Application Shell & Routing (`src/app/router.tsx`)**: All 16 agreed routes (`/`, `/explore`, `/flatmates`, `/about`, `/login`, `/register`, `/dashboard`, `/profile`, `/preferences`, `/my-listings`, `/saved`, `/matches`, `/recommendations`, `/assistant`, `/verification`, `/admin`) and the `*` 404 fallback (`NotFoundPage`).
+- **Mock Mode Isolation (`src/constants/env.ts`, `src/services/api/fixtures.ts`)**:
+  - `ENV_CONFIG.developmentMockMode` defaults to `false` and only activates when `VITE_DEVELOPMENT_MOCK_MODE` is explicitly `"true"`.
+  - Production builds with mock mode unset or `"false"` never silently fall back to or display sample listings, sample flatmates, sample activity, or sample moderation rows.
+- **API Client Contract (`src/services/api/client.ts`, `src/types/api.ts`)**:
+  - Normalized `/api/v1` base path from `VITE_API_BASE_URL`, `AbortController` request timeouts (15s), `AuthTokenProvider` header attachment, and `ApiError` error normalization.
+  - Parses nested FastAPI error envelopes (`{ error: { code, message, details } }`), flat error JSON, standard HTTP errors, and network/timeout errors while filtering out raw server tracebacks and HTML error pages.
+- **Validation Schemas (`src/schemas/auth.schema.ts`, `src/schemas/filters.schema.ts`)**:
+  - `loginSchema`, `registerSchema`, and `lifestylePreferencesSchema` verified with valid and invalid inputs via Zod.
+- **Non-Authenticating Auth Boundary (`src/services/auth/supabaseAuth.ts`, `LoginPage.tsx`, `RegisterPage.tsx`)**:
+  - Forms validate inputs client-side and explicitly report that Phase 1 does not create accounts, send verification emails, issue tokens, or authenticate users.
 
-- **Accommodation Discovery (`/explore`)**: Search input, city/locality cascading selector, min/max monthly rent inputs with range validation, property category filter, furnishing filter, sort selector, 6-per-page pagination, detail inspection modal, bookmark persistence (`localStorage`), skeleton loading preview, empty state, and API error display.
-- **Flatmate Discovery (`/flatmates`)**: Search, preferred city, work mode, sleep schedule, and max budget filters, detail inspection dialog, bookmark toggle, and explicit placeholder compatibility labeling.
-- **Form Validation**: `LoginPage`, `RegisterPage`, and `PreferencesPage` enforce Zod schemas via React Hook Form (`@hookform/resolvers/zod`) with accessible field-level errors, loading states, and password visibility toggles.
-- **API & Auth Readiness**:
-  - `RoomSyncApiClient` (`src/services/api/client.ts`) supports `VITE_API_BASE_URL` (`/api/v1`), `AbortController` timeouts (15s), `AuthTokenProvider` header injection, and `ApiError` normalization.
-  - `supabaseAuthService` (`src/services/auth/supabaseAuth.ts`) reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to report configuration status and implement the `AuthTokenProvider` contract.
+---
 
-### 3. Visual & UX Standards
+## 2. Implemented but Not Independently Browser-Tested
 
-- Responsive across mobile (`< 768px` drawer navigation and collapsible dashboard sidebar), tablet, and desktop (`1440px` baseline).
-- High-contrast white/slate surfaces with deep navy (`#0F172A`), primary blue (`#1E40AF`), and teal (`#0D9488`) accents, `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` typography, and tabular numerals (`tabular-nums`) across numeric values.
+The following UI implementations exist in code and compile cleanly, but have **not** been executed in an interactive headless or desktop browser test suite (`playwright` and `chromium` are not available in the build sandbox):
+
+- Responsive grid, navbar mobile drawer, and collapsible dashboard sidebar behavior across phone, tablet, and desktop viewports.
+- Client-side interactive state transitions (Radix `Select` dropdowns, `Dialog` modals, `Tabs`, `Switch`, `Checkbox`, pagination buttons, `useSavedItems` `localStorage` persistence, and `ExplorePage` loading skeleton preview).
+- Visual layout inspection, contrast verification, and client-side console monitoring during interactive navigation.
+
+---
+
+## 3. Deferred to Phase 2
+
+- **Python FastAPI Backend**: Live `/api/v1/*` endpoints, Pydantic persistence, and SQLAlchemy/Alembic database models.
+- **Supabase PostgreSQL & Storage**: Persistent storage for users, preferences, listings, saved bookmarks, verification documents, and property photos.
+- **Supabase Auth**: Real user sign-up, email verification, sign-in sessions, JWT issuance, and password recovery.
+- **Scikit-learn & Google Gemini**: Real pairwise flatmate compatibility scoring and server-side conversational assistant queries via FastAPI.
+- **Admin RBAC**: Role verification and listing/verification moderation mutations.

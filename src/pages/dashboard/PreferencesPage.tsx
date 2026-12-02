@@ -18,7 +18,7 @@ import {
   lifestylePreferencesSchema,
   type LifestylePreferencesValues,
 } from '@/schemas/filters.schema';
-import { FIXTURE_CITIES } from '@/services/api/fixtures';
+import { SUPPORTED_CITIES } from '@/constants/locations';
 
 export default function PreferencesPage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export default function PreferencesPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {FIXTURE_CITIES.map((city) => (
+                      {SUPPORTED_CITIES.map((city) => (
                         <SelectItem key={city} value={city}>
                           {city}
                         </SelectItem>
