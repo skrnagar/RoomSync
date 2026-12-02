@@ -47,7 +47,7 @@ Frontend .env.local (never commit):
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 VITE_DEVELOPMENT_MOCK_MODE=false
 VITE_SUPABASE_URL=https://wgnurrgqrxydiwtgzusq.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=<copy the project's publishable key from docs/SUPABASE_SETUP.md or Supabase dashboard>
+VITE_SUPABASE_PUBLISHABLE_KEY=<copy from the root .env.example or Supabase dashboard>
 
 Backend environment variables belong only in the Python FastAPI host:
 SUPABASE_URL=<project URL>
