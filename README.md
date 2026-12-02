@@ -66,6 +66,14 @@ RoomSync is an AI-powered accommodation discovery and flatmate compatibility pla
 
 ---
 
+## Phase 2 Infrastructure Provisioned
+
+- Supabase project: `RoomSync` (`wgnurrgqrxydiwtgzusq`), Mumbai region, PostgreSQL 17.
+- 18 application tables, RLS policies, profile signup trigger, and three Storage buckets have been created.
+- See `docs/SUPABASE_SETUP.md` for environment configuration and security boundaries.
+- See `docs/PHASE_2_GOOGLE_AI_STUDIO_PROMPT.md` for the controlled frontend integration prompt.
+- See `supabase/migrations/README.md` for remote migration history and the required local baseline synchronization step.
+
 ## Additional Documentation
 
 - `docs/PROJECT_STRUCTURE.md` — Directory layout and architectural boundaries
