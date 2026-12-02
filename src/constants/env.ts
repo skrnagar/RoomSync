@@ -1,0 +1,24 @@
+export const API_BASE_PATH = '/api/v1';
+
+const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+
+function normalizeApiBaseUrl(base: string): string {
+  if (!base) {
+    return API_BASE_PATH;
+  }
+  const trimmed = base.replace(/\/+$/, '');
+  return trimmed.endsWith(API_BASE_PATH) ? trimmed : `${trimmed}${API_BASE_PATH}`;
+}
+
+export const ENV_CONFIG = {
+  apiBaseUrl: normalizeApiBaseUrl(rawApiBaseUrl),
+  rawApiBaseUrl,
+  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL ?? '').trim(),
+  supabasePublishableKey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
+  developmentMockMode: (import.meta.env.VITE_DEVELOPMENT_MOCK_MODE ?? 'true').toLowerCase() !== 'false',
+  requestTimeoutMs: 15_000,
+} as const;
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(ENV_CONFIG.supabaseUrl && ENV_CONFIG.supabasePublishableKey);
+}
