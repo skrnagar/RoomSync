@@ -38,4 +38,6 @@ Do not expose or paste secrets into GitHub, frontend code, chat, or Google AI St
 - Do not allow users to edit admin roles. Add admin/moderator rows to `private.user_roles` only through a trusted operator/admin workflow.
 - Review Auth email confirmation, redirect URLs, SMTP, and password policy in Supabase Auth settings before public launch.
 - Review the storage path conventions with the backend before implementing upload flows: avatars use `{auth-user-id}/...`; property images use `{property-uuid}/...`; verification docs use `{auth-user-id}/...`.
-- The initial schema is a project baseline. Keep all future schema changes as versioned migrations in GitHub and apply them in order.
+- Applied remote migrations (verified in Supabase): `20261202071310` — `001_roomsync_initial_schema_and_security`; `20261202071546` — `002_roomsync_permission_hardening`; `20261202071618` — `003_roomsync_linter_hardening`.
+- These migrations were applied through the connected Supabase integration. Their full SQL source files are not yet committed. Before using Supabase CLI workflows, run `supabase link --project-ref wgnurrgqrxydiwtgzusq` and `supabase db pull` from a trusted local terminal, review the generated baseline SQL, and commit it. Do not re-apply the pulled baseline to the already-provisioned database.
+- Keep all future schema changes as versioned migrations in GitHub and apply them in order.
