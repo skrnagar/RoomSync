@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
 } as const;
 
 function readIdList(key: string): string[] {
+  if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return [];

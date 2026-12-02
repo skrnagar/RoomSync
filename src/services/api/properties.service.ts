@@ -26,7 +26,7 @@ export async function fetchProperties(
   }
 
   if (options?.simulateDelayMs) {
-    await new Promise((resolve) => window.setTimeout(resolve, options.simulateDelayMs));
+    await new Promise((resolve) => globalThis.setTimeout(resolve, options.simulateDelayMs));
   }
 
   const normalizedQuery = filters.query.trim().toLowerCase();

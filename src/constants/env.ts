@@ -1,6 +1,9 @@
 export const API_BASE_PATH = '/api/v1';
 
-const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+const viteEnv: Partial<ImportMetaEnv> =
+  typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
+
+const rawApiBaseUrl = (viteEnv.VITE_API_BASE_URL ?? '').trim();
 
 function normalizeApiBaseUrl(base: string): string {
   if (!base) {
@@ -13,9 +16,9 @@ function normalizeApiBaseUrl(base: string): string {
 export const ENV_CONFIG = {
   apiBaseUrl: normalizeApiBaseUrl(rawApiBaseUrl),
   rawApiBaseUrl,
-  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL ?? '').trim(),
-  supabasePublishableKey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
-  developmentMockMode: (import.meta.env.VITE_DEVELOPMENT_MOCK_MODE ?? 'true').toLowerCase() !== 'false',
+  supabaseUrl: (viteEnv.VITE_SUPABASE_URL ?? '').trim(),
+  supabasePublishableKey: (viteEnv.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
+  developmentMockMode: (viteEnv.VITE_DEVELOPMENT_MOCK_MODE ?? 'true').toLowerCase() !== 'false',
   requestTimeoutMs: 15_000,
 } as const;
 

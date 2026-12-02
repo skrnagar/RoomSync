@@ -71,7 +71,7 @@ class RoomSyncApiClient {
   ): Promise<T> {
     const controller = new AbortController();
     const timeoutMs = config.timeoutMs ?? this.defaultTimeoutMs;
-    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+    const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
     if (config.signal) {
       config.signal.addEventListener('abort', () => controller.abort(), { once: true });
@@ -143,7 +143,7 @@ class RoomSyncApiClient {
         isNetworkError: true,
       });
     } finally {
-      window.clearTimeout(timeoutId);
+      globalThis.clearTimeout(timeoutId);
     }
   }
 
